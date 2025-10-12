@@ -28,12 +28,12 @@
 - **2.解題思路：**
   - 由於輸出的增長速度超級快 使用unsigned long long
   - 已知Ackmann m 的規則
-    - when m=0 Ackmann(m,n)= $n+1$ ()
+    - when m=0 Ackmann(m,n)= $n+1$ 
     - when m=1 Ackmann(m,n)= $n+2$
     - when m=2 Ackmann(m,n)= $2n+3$
     - when m=3 Ackmann(m,n)= $2^{n+3}-3$
-    - when m=4 Ackmann(m,n)= $2↑↑(n+3)-3$
-  - when m=5 unsigned long long 必定溢位 [參考Ackmann wiki](https://en.wikipedia.org/wiki/Ackermann_function)
+    - when m=4 Ackmann(m,n)= $2↑↑(n+3)-3$ (超指數成長)
+  - when m>=5 or (m=4 and n>1) unsigned long long 必定溢位 [參考Ackmann wiki](https://en.wikipedia.org/wiki/Ackermann_function)
 #### (3) 子集合生成 — 遞迴
 - **1.問題描述：**
   本題要求使用遞迴來生成一個集合的所有子集合
@@ -60,6 +60,41 @@ int main(){
 }
 ```
 #### (2) Ackermann 函數 — 非遞迴
+``` c++
+#include <iostream>
+#include <cmath>
+using namespace std;
+unsigned long long ullpow(int b,int exp){ //由於pow return double 必須寫一個ullpow來用
+    unsigned long long ans=1;
+    unsigned long long B=(unsigned long long)b;
+    unsigned long long EXP=(unsigned long long)exp;
+    while(EXP){
+        if (EXP&1) 
+            ans*=B;
+        B*=B;
+        EXP>>=1;
+    }
+    return ans;
+}
+unsigned long long Ack(int m,int n){
+    if(m==0) 
+        return n+1;
+    if(m==1) 
+        return n+2;
+    if(m==2) 
+        return 2*n+3;
+    if(m==3)  
+        return ullpow(2,n+3)-3;
+    if(m==4&&(n==1||n==0))  //當Ack(4,2)會2^65536-3 溢位
+        return ullpow(ullpow(2,n+3),n+3)-3;
+    return 0;
+}
+int main(){
+    int m,n;
+    while(cin>>m>>n)
+        cout<<Ack(m,n)<<'\n';
+}
+```
 #### (3) 子集合生成 — 遞迴
 ---
 ## 3.效能分析
