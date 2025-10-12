@@ -33,7 +33,9 @@
     - when m=2 Ackmann(m,n)= $2n+3$
     - when m=3 Ackmann(m,n)= $2^{n+3}-3$
     - when m=4 Ackmann(m,n)= $2↑↑(n+3)-3$ (超指數成長)
-  - when m>=5 or (m=4 and n>1) unsigned long long 必定溢位 [參考Ackmann wiki](https://en.wikipedia.org/wiki/Ackermann_function)
+  - when (m>5) or (m=5 and n>0) or (m=4 and n>1) unsigned long long 必定溢位 [參考Ackmann wiki](https://en.wikipedia.org/wiki/Ackermann_function)
+  - <img width="1518" height="760" alt="image" src="https://github.com/user-attachments/assets/98d7c9fb-8f8b-4a6e-b5d5-f3ee4499a685" />
+
 #### (3) 子集合生成 — 遞迴
 - **1.問題描述：**
   本題要求使用遞迴來生成一個集合的所有子集合
@@ -62,7 +64,6 @@ int main(){
 #### (2) Ackermann 函數 — 非遞迴
 ``` c++
 #include <iostream>
-#include <cmath>
 using namespace std;
 unsigned long long ullpow(int b,int exp){ //由於pow return double 必須寫一個ullpow來用
     unsigned long long ans=1;
@@ -85,9 +86,15 @@ unsigned long long Ack(int m,int n){
         return 2*n+3;
     if(m==3)  
         return ullpow(2,n+3)-3;
-    if(m==4&&(n==1||n==0))  //當Ack(4,2)會2^65536-3 溢位
-        return ullpow(ullpow(2,n+3),n+3)-3;
-    return 0;
+    if(m==4) {
+        if(n== 0)
+          return 13; //A(4,0)=13
+        if(n==1)
+          return 65533; //A(4,1)=2^16-3=65533
+    }
+    if (m==5 && n==0)
+        return 65533; //A(5,0)=65533
+    return 0; //超過範圍或溢位
 }
 int main(){
     int m,n;
